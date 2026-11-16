@@ -3,4 +3,5 @@
     <string name="grant_camera_permission">Grant camera permission</string>
     <string name="grant_accessibility_permission">Give accessibility permission</string>
     <string name="manage_accessibility_permission">Manage accessibility permission</string>
+    <string name="pocket_sensor_unavailable">Pocket protection unavailable</string>
 </resources>

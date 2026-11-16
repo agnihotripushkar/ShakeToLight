@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Bundle
@@ -35,6 +37,7 @@ internal const val PREF_ENABLED = "enabled"
 class MainActivity : ComponentActivity() {
     private var shakeEnabled by mutableStateOf(false)
     private var cameraGranted by mutableStateOf(false)
+    private var pocketSensorAvailable by mutableStateOf(false)
     private var isTorchOn by mutableStateOf(false)
     private var flashCameraId: String? = null
     private lateinit var cameraManager: CameraManager
@@ -59,6 +62,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         cameraGranted = hasPermission(Manifest.permission.CAMERA)
+        pocketSensorAvailable = hasPocketSensor()
         shakeEnabled = accessibilityServiceEnabled()
 
         cameraManager = getSystemService(CAMERA_SERVICE) as CameraManager
@@ -73,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     enabled = shakeEnabled,
                     isTorchOn = isTorchOn,
                     cameraGranted = cameraGranted,
+                    pocketSensorAvailable = pocketSensorAvailable,
                     hasFlash = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH) &&
                         packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_ACCELEROMETER),
                     onToggle = ::onToggleShake
@@ -84,6 +89,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         cameraGranted = hasPermission(Manifest.permission.CAMERA)
+        pocketSensorAvailable = hasPocketSensor()
         shakeEnabled = accessibilityServiceEnabled()
     }
 
@@ -94,6 +100,9 @@ class MainActivity : ComponentActivity() {
 
     private fun hasPermission(permission: String) = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
+    private fun hasPocketSensor() = getSystemService(SensorManager::class.java)
+        .getDefaultSensor(Sensor.TYPE_PROXIMITY) != null
+
     private fun onToggleShake(enabled: Boolean) {
         if (isTorchOn) {
             flashCameraId?.let { id -> runCatching { cameraManager.setTorchMode(id, false) } }
@@ -101,6 +110,10 @@ class MainActivity : ComponentActivity() {
         }
 
         if (enabled) {
+            if (!hasPocketSensor()) {
+                shakeEnabled = false
+                return
+            }
             if (!hasPermission(Manifest.permission.CAMERA)) {
                 pendingEnable = true
                 permissionRequest.launch(arrayOf(Manifest.permission.CAMERA))
@@ -139,6 +152,7 @@ private fun ShakeScreen(
     enabled: Boolean,
     isTorchOn: Boolean,
     cameraGranted: Boolean,
+    pocketSensorAvailable: Boolean,
     hasFlash: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
@@ -235,6 +249,7 @@ private fun ShakeScreen(
             Text(
                 text = when {
                     !hasFlash -> "This device needs an accelerometer and a camera flash."
+                    !pocketSensorAvailable -> "Pocket protection needs a proximity sensor, which this device does not provide."
                     !cameraGranted -> "Camera access is needed before you can grant shake detection permission."
                     isTorchOn -> "Motion detected! Device flashlight is currently switched ON."
                     enabled -> "Shake your phone to switch the flashlight on or off. Shake detection is active."
@@ -248,13 +263,14 @@ private fun ShakeScreen(
             Spacer(Modifier.height(30.dp))
             Button(
                 onClick = { onToggle(!enabled) },
-                enabled = hasFlash,
+                enabled = hasFlash && pocketSensorAvailable,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(58.dp),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 val label = when {
+                    !pocketSensorAvailable -> stringResource(R.string.pocket_sensor_unavailable)
                     !cameraGranted -> stringResource(R.string.grant_camera_permission)
                     isTorchOn -> "Shake again to turn off"
                     !enabled -> stringResource(R.string.grant_accessibility_permission)
@@ -275,7 +291,8 @@ private fun ShakeScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
                     )
-                    InfoRow("〰", "Shake to toggle", "A brisk shake turns the flash on or off.")
+                    InfoRow("〰", "Shake to toggle", "Two quick, opposite motion pulses turn the flash on or off.")
+                    InfoRow("◉", "Pocket protection", "Shake detection is blocked while the proximity sensor reports that the phone is covered. If the torch is on and the sensor becomes covered, the torch turns off.")
                     InfoRow("ⓘ", "Accessibility service", "Android requires you to enable this service manually. It listens to motion and supports three-finger triple-tap screenshots. Android touch exploration changes how touch gestures work while enabled. The service does not read screen content.")
                 }
             }
