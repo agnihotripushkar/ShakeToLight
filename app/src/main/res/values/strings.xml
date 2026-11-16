@@ -1,5 +1,5 @@
 <resources>
-    <string name="accessibility_service_description">Keeps shake detection active to toggle the flashlight. It does not read screen content.</string>
+    <string name="accessibility_service_description">Enables shake-to-toggle flashlight and three-finger triple-tap screenshots. Android touch exploration changes how touch gestures work while this service is enabled. This service does not read screen content.</string>
     <string name="grant_camera_permission">Grant camera permission</string>
     <string name="grant_accessibility_permission">Give accessibility permission</string>
     <string name="manage_accessibility_permission">Manage accessibility permission</string>

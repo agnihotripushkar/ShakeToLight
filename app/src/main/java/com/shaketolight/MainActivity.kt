@@ -276,7 +276,7 @@ private fun ShakeScreen(
                         fontWeight = FontWeight.Bold
                     )
                     InfoRow("〰", "Shake to toggle", "A brisk shake turns the flash on or off.")
-                    InfoRow("ⓘ", "Accessibility service", "Android requires you to enable this service manually. It listens to motion and toggles the flash; it does not read screen content. Disable it in Accessibility settings at any time.")
+                    InfoRow("ⓘ", "Accessibility service", "Android requires you to enable this service manually. It listens to motion and supports three-finger triple-tap screenshots. Android touch exploration changes how touch gestures work while enabled. The service does not read screen content.")
                 }
             }
             Spacer(Modifier.weight(1f))

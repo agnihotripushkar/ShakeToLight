@@ -1,6 +1,7 @@
 package com.shaketolight
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -30,6 +31,11 @@ class ShakeAccessibilityService : AccessibilityService(), SensorEventListener {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        // Android only delivers multi-finger accessibility gestures while touch exploration is enabled.
+        serviceInfo = serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE or
+                AccessibilityServiceInfo.FLAG_REQUEST_MULTI_FINGER_GESTURES
+        }
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         cameraManager = getSystemService(CAMERA_SERVICE) as CameraManager
         flashCameraId = cameraManager.cameraIdList.firstOrNull { id ->
@@ -44,6 +50,13 @@ class ShakeAccessibilityService : AccessibilityService(), SensorEventListener {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
+
+    override fun onGesture(gestureId: Int): Boolean {
+        if (gestureId == GESTURE_3_FINGER_TRIPLE_TAP) {
+            return performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+        }
+        return super.onGesture(gestureId)
+    }
 
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
