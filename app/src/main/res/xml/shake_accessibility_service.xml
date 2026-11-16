@@ -2,6 +2,5 @@
     android:accessibilityEventTypes="typeAllMask"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canRetrieveWindowContent="false"
-    android:canRequestTouchExplorationMode="true"
     android:description="@string/accessibility_service_description"
     android:notificationTimeout="0" />

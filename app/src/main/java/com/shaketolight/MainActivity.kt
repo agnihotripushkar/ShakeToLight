@@ -293,7 +293,7 @@ private fun ShakeScreen(
                     )
                     InfoRow("〰", "Shake to toggle", "Two quick, opposite motion pulses turn the flash on or off.")
                     InfoRow("◉", "Pocket protection", "Shake detection is blocked while the proximity sensor reports that the phone is covered. If the torch is on and the sensor becomes covered, the torch turns off.")
-                    InfoRow("ⓘ", "Accessibility service", "Android requires you to enable this service manually. It listens to motion and supports three-finger triple-tap screenshots. Android touch exploration changes how touch gestures work while enabled. The service does not read screen content.")
+                    InfoRow("ⓘ", "Accessibility service", "Android requires you to enable this service manually. It listens to motion and toggles the flashlight; it does not read screen content. Disable it in Accessibility settings at any time.")
                 }
             }
             Spacer(Modifier.weight(1f))
